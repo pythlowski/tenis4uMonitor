@@ -27,17 +27,17 @@ Each milestone ends in a working, testable state. Estimates are focused working 
 
 ## M1. Slots and `since` (§3.1, §3.3, §6)
 
-- [ ] `settings.py`: `discord.mode = "off"` (skips webhook validation), `state_dir`, `facility_timeout_seconds`. Tests in `test_settings.py`.
-- [ ] Timezone helpers in one place: `TZ = ZoneInfo("Europe/Warsaw")`, `now()`, `today()`. Naive provider datetimes are treated as Warsaw time.
-- [ ] `slots.to_slots()`: merge per court, cut into whole 30-min slots on the :00/:30 grid, drop slots before today. Tests in `test_slots.py`.
-- [ ] `slots.assign_since()`: the four cases in the §3.3 table (first fetch, kept, horizon rollover, newly freed). Tests in `test_slots.py`.
-- [ ] Golden case format + about 8 cases in `tests/golden/` (§6 list), with a pytest runner in `test_golden.py`.
-- [ ] `availability.windows_from_slots()`: shared run logic + `from–to` clipping + `since` = max ignoring null. It must pass the golden cases.
+- [x] `settings.py`: `discord.mode = "off"` (skips webhook validation), `state_dir`, `facility_timeout_seconds`. Tests in `test_settings.py`.
+- [x] Timezone helpers in one place: `TZ = ZoneInfo("Europe/Warsaw")`, `now()`, `today()`. Naive provider datetimes are treated as Warsaw time.
+- [x] `slots.to_slots()`: merge per court, cut into whole 30-min slots on the :00/:30 grid, drop slots before today. Tests in `test_slots.py`.
+- [x] `slots.assign_since()`: the four cases in the §3.3 table (first fetch, kept, horizon rollover, newly freed). Tests in `test_slots.py`.
+- [x] Golden case format + about 8 cases in `tests/golden/` (§6 list), with a pytest runner in `test_golden.py`.
+- [x] `availability.windows_from_slots()`: shared run logic + `from–to` clipping + `since` = max ignoring null. It must pass the golden cases.
 
 ## M2. Fetch cycle + Discord step (§3.2, §3.4, §3.5)
 
-- [ ] `slot_cache.py`: `CacheEntry` models, `SlotCache` (dict), `CacheRepository` (atomic JSON write, load all at startup, ignore unreadable files). Tests in `test_slot_cache.py`.
-- [ ] `fetch_cycle.FetchCycle`:
+- [x] `slot_cache.py`: `CacheEntry` models, `SlotCache` (dict), `CacheRepository` (atomic JSON write, load all at startup, ignore unreadable files). Tests in `test_slot_cache.py`.
+- [x] `fetch_cycle.FetchCycle`:
   - facilities fetched in parallel (`to_thread` + `wait_for`);
   - each cache entry updated as soon as its facility finishes;
   - on failure, the old entry is kept and the error is logged;
@@ -45,22 +45,22 @@ Each milestone ends in a working, testable state. Estimates are focused working 
   - post-cycle steps run after all facilities finish.
   
   Tests in `test_fetch_cycle.py` with fake providers.
-- [ ] `discord_step.DiscordStep`: slots → `windows_from_slots` with the Discord filters → `SnapshotsComparator` → `NotificationDispatcher`. Port the behaviour tests from `test_monitor_service.py`: same free time, same messages.
-- [ ] `FetchScheduler`: first cycle at startup, then aligned to `fetch_interval_minutes` boundaries.
-- [ ] Remove `monitor_service.py` and its tests once the ported tests are green.
+- [x] `discord_step.DiscordStep`: slots → `windows_from_slots` with the Discord filters → `SnapshotsComparator` → `NotificationDispatcher`. Port the behaviour tests from `test_monitor_service.py`: same free time, same messages.
+- [x] `FetchScheduler`: first cycle at startup, then aligned to `fetch_interval_minutes` boundaries.
+- [x] Remove `monitor_service.py` and its tests once the ported tests are green.
 
 ## M3. API (§3.6, §3.7)
 
-- [ ] `api/schemas.py`: the DTOs from §3.6.
-- [ ] `api/routes.py`:
+- [x] `api/schemas.py`: the DTOs from §3.6.
+- [x] `api/routes.py`:
   - `GET /api/v1/availability` builds the response from the cache: 14 days from today, natural court order, `short` lower-cased, `Cache-Control: no-store`;
   - `GET /api/health`.
-- [ ] `api/app.py` lifespan: load the cache from disk, create providers (proxy pool), start `FetchScheduler`, stop it on shutdown.
-- [ ] `test_api.py` with `TestClient` + fake providers: shape, empty days, `fetched_at = null`, no error fields, header.
-- [ ] `api/export_openapi.py`, which writes `web/src/app/api/openapi.json`.
-- [ ] `main.py` runs uvicorn with one worker. The logger also writes to stdout, and log files go to `{state_dir}/logs/`.
-- [ ] `requirements.txt`: add pinned `fastapi` and `uvicorn[standard]`.
-- [ ] Manual check: `python src/main.py`, then `curl localhost:8000/api/v1/availability` shows both facilities after the first cycle.
+- [x] `api/app.py` lifespan: load the cache from disk, create providers (proxy pool), start `FetchScheduler`, stop it on shutdown.
+- [x] `test_api.py` with `TestClient` + fake providers: shape, empty days, `fetched_at = null`, no error fields, header.
+- [x] `api/export_openapi.py`, which writes `web/src/app/api/openapi.json`.
+- [x] `main.py` runs uvicorn with one worker. The logger already writes to stdout; log files stay in `logs/` (the container mounts it as a volume).
+- [x] `requirements.txt`: add pinned `fastapi` and `uvicorn[standard]`.
+- [x] Manual check: `python src/main.py`, then `curl localhost:8000/api/v1/availability` shows both facilities after the first cycle.
 
 ## M4. Frontend scaffold (§5.1, §5.2)
 

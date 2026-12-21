@@ -1,15 +1,17 @@
 fetch_interval_minutes = 5
 max_proxies_ready = 10
-days_ahead = 14                     # look-ahead horizon in days (1-14)
+facility_timeout_seconds = 120     # max wait for one facility within a fetch cycle
+state_dir = "state"                # runtime state: cache/ (web data), snapshots/ (Discord)
 
-# Global filters, applied to every facility
+# Discord-only filters (the website always gets 14 days, whole day, and filters in the browser)
+days_ahead = 14                     # look-ahead horizon in days (1-14)
 begin_time = "16:30"
 end_time = "22:30"
 duration_minutes = 60              # every window is exactly this long, starting every 30 minutes
 weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 [discord]
-mode = "both"                    # "global" | "per_facility" | "both"
+mode = "both"                    # "global" | "per_facility" | "both" | "off"
 # Webhook URLs are secrets -> .env only (see .env.example)
 
 [[facilities]]

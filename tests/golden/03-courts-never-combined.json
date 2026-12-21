@@ -1,0 +1,31 @@
+{
+  "name": "30 min on one court followed by 30 min on another is not a 60 min window",
+  "date": "2026-11-30",
+  "now": "2026-11-30T12:00",
+  "courts": [
+    {
+      "short": "b1",
+      "slots": [
+        {
+          "start": "16:00",
+          "since": null
+        }
+      ]
+    },
+    {
+      "short": "b2",
+      "slots": [
+        {
+          "start": "16:30",
+          "since": null
+        }
+      ]
+    }
+  ],
+  "filters": {
+    "duration": 60,
+    "from": null,
+    "to": null
+  },
+  "expected": []
+}

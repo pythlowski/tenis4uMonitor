@@ -1,0 +1,53 @@
+{
+  "name": "one court free 16:00-18:00, 60 min, gives starts 16:00, 16:30, 17:00",
+  "date": "2026-11-30",
+  "now": "2026-11-30T12:00",
+  "courts": [
+    {
+      "short": "b4",
+      "slots": [
+        {
+          "start": "16:00",
+          "since": null
+        },
+        {
+          "start": "16:30",
+          "since": null
+        },
+        {
+          "start": "17:00",
+          "since": "2026-11-30T11:20:00+01:00"
+        },
+        {
+          "start": "17:30",
+          "since": null
+        }
+      ]
+    }
+  ],
+  "filters": {
+    "duration": 60,
+    "from": null,
+    "to": null
+  },
+  "expected": [
+    {
+      "court": "b4",
+      "start": "16:00",
+      "end": "17:00",
+      "since": null
+    },
+    {
+      "court": "b4",
+      "start": "16:30",
+      "end": "17:30",
+      "since": "2026-11-30T11:20:00+01:00"
+    },
+    {
+      "court": "b4",
+      "start": "17:00",
+      "end": "18:00",
+      "since": "2026-11-30T11:20:00+01:00"
+    }
+  ]
+}

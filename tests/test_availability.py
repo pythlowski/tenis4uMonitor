@@ -1,119 +1,80 @@
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time
 
 import pytest
 
-from availability import AvailabilityComputer, AvailabilityFilters, merge_intervals, split_into_windows
-from models.court_availability import CourtAvailability
+from availability import AvailabilityFilters, court_windows, discord_windows, slot_count
 from models.free_window import FreeWindow
+from slots import CourtSlots
+from timeutil import TZ
 
-MONDAY = (2026, 11, 23)
-TUESDAY = (2026, 11, 24)
-
-
-def dt(day, hour, minute=0):
-    return datetime(*day, hour, minute)
+MONDAY = date(2026, 11, 23)
+TUESDAY = date(2026, 11, 24)
 
 
-def court(court_id, start, end):
-    return CourtAvailability(court_id=court_id, court_name=f"Court {court_id}", start=start, end=end)
+def at(day, hour, minute=0):
+    return datetime(day.year, day.month, day.day, hour, minute)
 
 
-def compute(courts, **filters):
+def run(day, first, last, court_id="1"):
+    """Slots from `first` up to and including `last` (hour, minute) on one court."""
+    start, end = at(day, *first), at(day, *last)
+    slots = []
+    while start <= end:
+        slots.append(start)
+        start = start.replace(minute=30) if start.minute == 0 else start.replace(hour=start.hour + 1, minute=0)
+    return CourtSlots(court_id, f"Court {court_id}", tuple(slots))
+
+
+def discord(courts, **filters):
     defaults = dict(begin_time=time(16, 30), end_time=time(22, 30), duration_minutes=60)
-    return AvailabilityComputer(AvailabilityFilters(**{**defaults, **filters})).compute(courts)
+    return discord_windows(courts, AvailabilityFilters(**{**defaults, **filters}), MONDAY, TUESDAY)
 
 
-class TestClipping:
-    def test_clips_to_begin_and_end_time(self):
-        windows = compute([court("1", dt(MONDAY, 10), dt(MONDAY, 23, 30))])
-        assert (windows[0].start, windows[-1].end) == (dt(MONDAY, 16, 30), dt(MONDAY, 22, 30))
-
-    def test_drops_interval_outside_hours(self):
-        assert compute([court("1", dt(MONDAY, 10), dt(MONDAY, 16, 30))]) == []
-
-    def test_midnight_end_is_clipped_to_end_time(self):
-        windows = compute([court("1", dt(MONDAY, 21), dt(TUESDAY, 0))], duration_minutes=90)
-        assert windows == [FreeWindow(dt(MONDAY, 21), dt(MONDAY, 22, 30), "1", "Court 1")]
-
-
-class TestWeekdays:
-    def test_filters_out_days_not_selected(self):
-        courts = [court("1", dt(MONDAY, 17), dt(MONDAY, 19)), court("1", dt(TUESDAY, 17), dt(TUESDAY, 19))]
-        windows = compute(courts, weekdays=("Tuesday",))
-        assert {w.start.date() for w in windows} == {dt(TUESDAY, 0).date()}
-
-    def test_default_weekdays_include_saturday_and_sunday(self):
-        assert {"Saturday", "Sunday"} <= set(AvailabilityFilters().weekdays)
-
-
-class TestMerging:
-    def test_merges_touching_and_overlapping_intervals_on_one_court(self):
-        courts = [
-            court("1", dt(MONDAY, 16, 30), dt(MONDAY, 17)),
-            court("1", dt(MONDAY, 17), dt(MONDAY, 18)),
-            court("1", dt(MONDAY, 17, 30), dt(MONDAY, 19)),
-        ]
-        windows = compute(courts, duration_minutes=150)
-        assert windows == [FreeWindow(dt(MONDAY, 16, 30), dt(MONDAY, 19), "1", "Court 1")]
-
-    def test_different_courts_are_not_merged(self):
-        courts = [court("1", dt(MONDAY, 17), dt(MONDAY, 18)), court("2", dt(MONDAY, 18), dt(MONDAY, 19))]
-        assert compute(courts) == [
-            FreeWindow(dt(MONDAY, 17), dt(MONDAY, 18), "1", "Court 1"),
-            FreeWindow(dt(MONDAY, 18), dt(MONDAY, 19), "2", "Court 2"),
-        ]
-
-    def test_gap_keeps_windows_separate(self):
-        courts = [court("1", dt(MONDAY, 17), dt(MONDAY, 18)), court("1", dt(MONDAY, 19), dt(MONDAY, 20))]
-        assert [(w.start, w.end) for w in compute(courts)] == [(dt(MONDAY, 17), dt(MONDAY, 18)), (dt(MONDAY, 19), dt(MONDAY, 20))]
-
-    def test_merge_intervals_unsorted_input(self):
-        spans = [(dt(MONDAY, 19), dt(MONDAY, 20)), (dt(MONDAY, 17), dt(MONDAY, 19, 30))]
-        assert merge_intervals(spans) == [(dt(MONDAY, 17), dt(MONDAY, 20))]
-
-
-class TestFixedDuration:
+class TestDiscordWindows:
     def test_two_free_hours_give_three_one_hour_windows(self):
-        windows = compute([court("1", dt(MONDAY, 17), dt(MONDAY, 19))])
-        assert [(w.start, w.end) for w in windows] == [
-            (dt(MONDAY, 17), dt(MONDAY, 18)),
-            (dt(MONDAY, 17, 30), dt(MONDAY, 18, 30)),
-            (dt(MONDAY, 18), dt(MONDAY, 19)),
+        windows = discord([run(MONDAY, (17, 0), (18, 30))])
+        assert [(w.start.time(), w.end.time()) for w in windows] == [(time(17), time(18)), (time(17, 30), time(18, 30)), (time(18), time(19))]
+
+    def test_clipped_to_begin_and_end_time(self):
+        windows = discord([run(MONDAY, (10, 0), (23, 0))])
+        assert (windows[0].start, windows[-1].end) == (at(MONDAY, 16, 30), at(MONDAY, 22, 30))
+
+    def test_weekdays_filter(self):
+        windows = discord([run(MONDAY, (17, 0), (18, 30)), run(TUESDAY, (17, 0), (18, 30), court_id="2")], weekdays=("Tuesday",))
+        assert {w.start.date() for w in windows} == {TUESDAY}
+
+    def test_days_outside_the_look_ahead_are_ignored(self):
+        later = date(2026, 11, 25)
+        assert discord([run(later, (17, 0), (18, 30))]) == []
+
+    def test_different_courts_are_never_combined(self):
+        windows = discord([run(MONDAY, (17, 0), (17, 30), "1"), run(MONDAY, (18, 0), (18, 30), "2")])
+        assert windows == [
+            FreeWindow(at(MONDAY, 17), at(MONDAY, 18), "1", "Court 1"),
+            FreeWindow(at(MONDAY, 18), at(MONDAY, 19), "2", "Court 2"),
         ]
 
-    @pytest.mark.parametrize("minutes, count", [(60, 1), (59, 0), (89, 1), (90, 2)])
-    def test_span_length_boundaries(self, minutes, count):
-        start = dt(MONDAY, 17)
-        end = datetime(*MONDAY, 17 + minutes // 60, minutes % 60)
-        assert len(compute([court("1", start, end)])) == count
-
-    def test_every_window_has_exactly_the_duration(self):
-        windows = compute([court("1", dt(MONDAY, 16, 30), dt(MONDAY, 22, 30))], duration_minutes=90)
-        assert len(windows) == 10
-        assert {w.end - w.start for w in windows} == {timedelta(minutes=90)}
-
-    def test_applied_after_merging(self):
-        courts = [court("1", dt(MONDAY, 17), dt(MONDAY, 17, 30)), court("1", dt(MONDAY, 17, 30), dt(MONDAY, 18))]
-        assert compute(courts) == [FreeWindow(dt(MONDAY, 17), dt(MONDAY, 18), "1", "Court 1")]
-
-    def test_split_into_windows_starts_at_span_start(self):
-        span = (dt(MONDAY, 16, 15), dt(MONDAY, 17, 45))
-        assert split_into_windows(span, timedelta(hours=1)) == [
-            (dt(MONDAY, 16, 15), dt(MONDAY, 17, 15)),
-            (dt(MONDAY, 16, 45), dt(MONDAY, 17, 45)),
-        ]
+    def test_result_is_sorted_and_carries_the_court_name(self):
+        windows = discord([run(TUESDAY, (17, 0), (17, 30), "b"), run(MONDAY, (17, 0), (17, 30), "b"), run(MONDAY, (17, 0), (17, 30), "a")])
+        assert [(w.start.day, w.court_id, w.court_name) for w in windows] == [(23, "a", "Court a"), (23, "b", "Court b"), (24, "b", "Court b")]
 
 
-def test_result_is_sorted_by_start_end_court():
-    courts = [
-        court("b", dt(TUESDAY, 17), dt(TUESDAY, 18)),
-        court("b", dt(MONDAY, 17), dt(MONDAY, 18)),
-        court("a", dt(MONDAY, 17), dt(MONDAY, 18)),
-    ]
-    assert [(w.start.day, w.court_id) for w in compute(courts)] == [(23, "a"), (23, "b"), (24, "b")]
+class TestCourtWindows:
+    def test_window_since_is_the_latest_known_since(self):
+        older, newer = datetime(2026, 11, 22, 9, tzinfo=TZ), datetime(2026, 11, 23, 9, tzinfo=TZ)
+        slots = [(at(MONDAY, 17), older), (at(MONDAY, 17, 30), None), (at(MONDAY, 18), newer)]
+        windows = court_windows(slots, 60)
+        assert [w.since for w in windows] == [older, newer]
 
+    def test_unknown_since_everywhere_gives_none(self):
+        [window] = court_windows([(at(MONDAY, 17), None), (at(MONDAY, 17, 30), None)], 60)
+        assert window.since is None
 
-def test_windows_carry_the_court_name():
-    [window] = compute([court("1", dt(MONDAY, 17), dt(MONDAY, 18))])
-    assert window.court_name == "Court 1"
+    def test_windows_starting_before_earliest_are_dropped(self):
+        slots = [(at(MONDAY, h, m), None) for h, m in [(17, 0), (17, 30), (18, 0)]]
+        assert [w.start for w in court_windows(slots, 60, earliest=at(MONDAY, 17, 10))] == [at(MONDAY, 17, 30)]
 
+    @pytest.mark.parametrize("minutes", [0, 45, -30])
+    def test_duration_must_be_whole_slots(self, minutes):
+        with pytest.raises(ValueError):
+            slot_count(minutes)

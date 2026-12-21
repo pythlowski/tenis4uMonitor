@@ -1,0 +1,37 @@
+{
+  "name": "a window's since is the latest non-null since of its slots",
+  "date": "2026-11-30",
+  "now": "2026-11-30T12:00",
+  "courts": [
+    {
+      "short": "b1",
+      "slots": [
+        {
+          "start": "16:00",
+          "since": "2026-11-29T09:00:00+01:00"
+        },
+        {
+          "start": "16:30",
+          "since": null
+        },
+        {
+          "start": "17:00",
+          "since": "2026-11-30T11:20:00+01:00"
+        }
+      ]
+    }
+  ],
+  "filters": {
+    "duration": 90,
+    "from": null,
+    "to": null
+  },
+  "expected": [
+    {
+      "court": "b1",
+      "start": "16:00",
+      "end": "17:30",
+      "since": "2026-11-30T11:20:00+01:00"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "free until closing at 23:00 gives a last 30 min window at 22:30",
+  "date": "2026-11-30",
+  "now": "2026-11-30T12:00",
+  "courts": [
+    {
+      "short": "b1",
+      "slots": [
+        {
+          "start": "22:00",
+          "since": null
+        },
+        {
+          "start": "22:30",
+          "since": null
+        }
+      ]
+    }
+  ],
+  "filters": {
+    "duration": 30,
+    "from": null,
+    "to": null
+  },
+  "expected": [
+    {
+      "court": "b1",
+      "start": "22:00",
+      "end": "22:30",
+      "since": null
+    },
+    {
+      "court": "b1",
+      "start": "22:30",
+      "end": "23:00",
+      "since": null
+    }
+  ]
+}

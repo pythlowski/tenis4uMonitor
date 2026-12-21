@@ -1,0 +1,65 @@
+{
+  "name": "windows must fit entirely within from-to",
+  "date": "2026-11-30",
+  "now": "2026-11-30T12:00",
+  "courts": [
+    {
+      "short": "b1",
+      "slots": [
+        {
+          "start": "15:00",
+          "since": null
+        },
+        {
+          "start": "15:30",
+          "since": null
+        },
+        {
+          "start": "16:00",
+          "since": null
+        },
+        {
+          "start": "16:30",
+          "since": null
+        },
+        {
+          "start": "17:00",
+          "since": null
+        },
+        {
+          "start": "17:30",
+          "since": null
+        },
+        {
+          "start": "18:00",
+          "since": null
+        }
+      ]
+    }
+  ],
+  "filters": {
+    "duration": 60,
+    "from": "16:00",
+    "to": "18:00"
+  },
+  "expected": [
+    {
+      "court": "b1",
+      "start": "16:00",
+      "end": "17:00",
+      "since": null
+    },
+    {
+      "court": "b1",
+      "start": "16:30",
+      "end": "17:30",
+      "since": null
+    },
+    {
+      "court": "b1",
+      "start": "17:00",
+      "end": "18:00",
+      "since": null
+    }
+  ]
+}

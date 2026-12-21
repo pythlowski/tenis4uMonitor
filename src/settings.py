@@ -25,7 +25,7 @@ if CURRENT_ENV not in ALLOWED_ENVS:
 ENV_PREFIX = f"{CURRENT_ENV.upper()}_"
 
 Weekday = Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-DiscordMode = Literal["global", "per_facility", "both"]
+DiscordMode = Literal["global", "per_facility", "both", "off"]  # "off": no Discord step, no webhooks needed
 
 # Lowercase, digits, single underscores: the key becomes part of an env var name,
 # so no hyphens (shells reject them) and no "__" (the nesting delimiter).
@@ -83,12 +83,15 @@ class Settings(BaseSettings):
 
     fetch_interval_minutes: int = Field(20, ge=1)
     max_proxies_ready: int = Field(5, ge=1)
+    facility_timeout_seconds: float = Field(120, gt=0)  # one facility fetch within a cycle
+    state_dir: str = "state"  # runtime state: cache/, snapshots/
+
+    # Discord-only settings (BR-6); the web app always uses the full 14-day, whole-day horizon
     days_ahead: int = Field(7, ge=1, le=14)
 
-    # Global filters, applied to every facility
     begin_time: datetime.time = datetime.time(16, 30)
     end_time: datetime.time = datetime.time(22, 30)
-    duration_minutes: int = Field(60, ge=1)  # length of every reported window
+    duration_minutes: int = Field(60, ge=30, multiple_of=30)  # length of every reported window (30-min slots)
     weekdays: list[Weekday] = Field(default_factory=lambda: list(ALL_WEEKDAYS))
 
     facilities: list[FacilityConfig] = Field(min_length=1)
@@ -108,7 +111,7 @@ class Settings(BaseSettings):
         self._logger.info(f"Running settings for {CURRENT_ENV} environment.")
 
     @property
-    def filters(self) -> AvailabilityFilters:
+    def discord_filters(self) -> AvailabilityFilters:
         return AvailabilityFilters(
             begin_time=self.begin_time,
             end_time=self.end_time,

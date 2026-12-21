@@ -1,0 +1,30 @@
+{
+  "name": "no window when the free run is shorter than the duration",
+  "date": "2026-11-30",
+  "now": "2026-11-30T12:00",
+  "courts": [
+    {
+      "short": "b1",
+      "slots": [
+        {
+          "start": "16:00",
+          "since": null
+        },
+        {
+          "start": "16:30",
+          "since": null
+        },
+        {
+          "start": "17:00",
+          "since": null
+        }
+      ]
+    }
+  ],
+  "filters": {
+    "duration": 120,
+    "from": null,
+    "to": null
+  },
+  "expected": []
+}

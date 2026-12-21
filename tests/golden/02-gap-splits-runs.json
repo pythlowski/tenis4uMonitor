@@ -1,0 +1,47 @@
+{
+  "name": "a booked half hour splits the free time into two runs",
+  "date": "2026-11-30",
+  "now": "2026-11-30T12:00",
+  "courts": [
+    {
+      "short": "b1",
+      "slots": [
+        {
+          "start": "16:00",
+          "since": null
+        },
+        {
+          "start": "16:30",
+          "since": null
+        },
+        {
+          "start": "17:30",
+          "since": null
+        },
+        {
+          "start": "18:00",
+          "since": null
+        }
+      ]
+    }
+  ],
+  "filters": {
+    "duration": 60,
+    "from": null,
+    "to": null
+  },
+  "expected": [
+    {
+      "court": "b1",
+      "start": "16:00",
+      "end": "17:00",
+      "since": null
+    },
+    {
+      "court": "b1",
+      "start": "17:30",
+      "end": "18:30",
+      "since": null
+    }
+  ]
+}

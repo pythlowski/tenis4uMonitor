@@ -40,14 +40,26 @@ class TestDefaults:
         assert settings.duration_minutes == 60
         assert settings.days_ahead == 7
         assert "Saturday" in settings.weekdays and len(settings.weekdays) == 7
-        assert settings.filters.weekdays == tuple(settings.weekdays)
+        assert settings.discord_filters.weekdays == tuple(settings.weekdays)
 
     def test_global_filters_from_toml(self, make_settings):
         toml = 'begin_time = "17:00"\nend_time = "21:00"\nduration_minutes = 90\nweekdays = ["Monday"]\n' + BASE_TOML
         settings = make_settings(toml)
         assert (settings.begin_time, settings.end_time) == (time(17), time(21))
-        assert settings.filters.duration_minutes == 90
+        assert settings.discord_filters.duration_minutes == 90
         assert settings.weekdays == ["Monday"]
+
+
+class TestRuntimeSettings:
+    def test_defaults(self, make_settings):
+        settings = make_settings()
+        assert settings.state_dir == "state"
+        assert settings.facility_timeout_seconds == 120
+
+    @pytest.mark.parametrize("minutes", [0, 45, 61])
+    def test_discord_duration_must_be_whole_slots(self, make_settings, minutes):
+        with pytest.raises(ValidationError, match="duration_minutes"):
+            make_settings(f"duration_minutes = {minutes}\n" + BASE_TOML)
 
 
 class TestFacilities:
@@ -124,6 +136,10 @@ class TestDiscordWebhooks:
         env = {**GLOBAL, facility_env("tenis4u_104"): "x", facility_env("blonia_badminton"): "y"}
         settings = make_settings(TWO_FACILITIES.format(mode="both"), env=env)
         assert settings.discord.sends_global and settings.discord.sends_per_facility
+
+    def test_off_mode_needs_no_webhooks_and_sends_nothing(self, make_settings):
+        settings = make_settings(TWO_FACILITIES.format(mode="off"), env={})
+        assert not settings.discord.sends_global and not settings.discord.sends_per_facility
 
     def test_empty_global_webhook_counts_as_missing(self, make_settings):
         with pytest.raises(ValidationError, match="GLOBAL_WEBHOOK_URL"):
