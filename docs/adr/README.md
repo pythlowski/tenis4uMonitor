@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Key technical decisions for the Free Court Finder web app (PRD: [`docs/prd.md`](../prd.md); tech design: [`docs/tech-design.md`](../tech-design.md)).
+Key technical decisions for the Free Court Finder web app (PRD: [`docs/prd.md`](../prd.md); tech design: [`docs/tech-design.md`](../tech-design.md); plan: [`docs/implementation-plan.md`](../implementation-plan.md)).
 
 Format: a lightweight [MADR](https://adr.github.io/madr/). Each record has the context, the drivers, the options considered, the decision and its consequences.
 
