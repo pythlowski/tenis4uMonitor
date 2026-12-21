@@ -524,3 +524,18 @@ Not built in the MVP. The MVP already provides what phase 2 needs:
 - Convert `src/` into a `courtfinder.*` package and drop the `src`-on-path convention (ADR-0001).
 - Move from `requirements.txt` to `pyproject.toml` + `uv` (ADR-0002).
 - An ADR on Postgres (local container vs managed), only when a database is actually needed (ADR-0007).
+
+## 12. Implementation notes (2026-12-21, M1–M6)
+
+Places where the implementation differs from the sections above:
+
+- **Logs** stay in `logs/` next to the working directory, not in `{state_dir}/logs/`. `Logger` already writes to stdout. The container will mount `logs/` as its own volume (M7).
+- **Configuration precedence:** `config.toml` overrides environment variables, as it always did. To change `discord.mode` or `state_dir` locally, use a `config.dev.toml` rather than env vars.
+- **Discord `duration_minutes`** must be a multiple of 30, which follows from the slot model.
+- **Slot starts are naive Warsaw wall-clock datetimes** internally, like the providers' data. `fetched_at` and `since` are aware.
+- **Frontend size:** ~136 kB gzipped initial bundle. That is Angular + Material: the overlays for select, tooltip and bottom sheet are the bulk. It is above the ADR-0005 estimate but well within NFR-02. The production budget is raised to 750 kB raw.
+- **i18n:** no messageformat or transloco-locale; `Intl` is used instead (ADR-0006 implementation note).
+- **Time-of-day legend:** plain toggle buttons (`aria-pressed`) styled as chips, not `mat-chip-option`, which fights Material's own selection model.
+- **"Dane z HH:MM" and booking links** are shown once per facility in a status strip above the days. Each row still has its own "Rezerwuj ↗".
+- **No ESLint yet:** type checking comes from `ng build`/`ng test` (strict TypeScript). Linting can be added with the CI work (M7).
+

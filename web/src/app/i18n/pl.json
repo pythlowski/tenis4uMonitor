@@ -1,0 +1,62 @@
+{
+  "title": "Wolne korty",
+  "header": {
+    "tagline": "Gdzie i kiedy zagrać w badmintona",
+    "language": "Język strony"
+  },
+  "filters": {
+    "duration": "Jak długo gracie?",
+    "days": "Ile dni pokazać",
+    "daysOption": "{{count}} dni",
+    "timesOfDay": "Pora dnia",
+    "weekendAll": "W weekend pokazuj cały dzień",
+    "hours": "Dokładne godziny",
+    "from": "Od",
+    "to": "Do",
+    "any": "dowolnie",
+    "rangeTooShort": "Zakres godzin jest krótszy niż {{duration}}."
+  },
+  "tod": {
+    "morning": "Rano",
+    "midday": "Południe",
+    "afterwork": "Po pracy",
+    "evening": "Wieczór"
+  },
+  "status": {
+    "fetchedAt": "dane z {{time}}",
+    "noData": "brak danych"
+  },
+  "day": {
+    "today": "dziś",
+    "noCourts": "brak wolnych kortów"
+  },
+  "row": {
+    "none": "brak wolnych",
+    "noData": "brak danych",
+    "book": "Rezerwuj"
+  },
+  "chip": {
+    "more": "+{{count}}",
+    "less": "mniej",
+    "courts": {
+      "one": "{{count}} wolny kort",
+      "few": "{{count}} wolne korty",
+      "many": "{{count}} wolnych kortów",
+      "other": "{{count}} wolnego kortu"
+    }
+  },
+  "details": {
+    "free": "wolne: {{courts}}",
+    "book": "Rezerwuj w {{facility}}",
+    "close": "Zamknij"
+  },
+  "states": {
+    "loading": "Ładowanie wolnych kortów…",
+    "loadError": "Nie udało się załadować danych, odśwież stronę za chwilę.",
+    "noResults": "Brak wolnych kortów na {{duration}} w wybranych godzinach.",
+    "hint": "Spróbuj krótszej gry albo szerszego zakresu godzin."
+  },
+  "footer": {
+    "refresh": "Dane z obiektów są pobierane co 5 minut. Odśwież stronę (F5), aby zobaczyć najnowsze."
+  }
+}

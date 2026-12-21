@@ -1,0 +1,35 @@
+<div class="row">
+  <div class="name">{{ row().name }}</div>
+  <div class="chips" #chips>
+    @switch (row().state) {
+      @case ('nodata') {
+        <span class="empty">{{ 'row.noData' | transloco }}</span>
+      }
+      @case ('none') {
+        <span class="empty">{{ 'row.none' | transloco }}</span>
+      }
+      @default {
+        @for (chip of visibleChips(); track chip.start; let i = $index) {
+          <button
+            type="button"
+            [class]="'chip tod-' + chip.timeOfDay + (startsGroup(i) ? ' group-start' : '')"
+            [matTooltip]="courtNames(chip)"
+            [attr.aria-label]="time(chip.start) + ', ' + (courtsKey(chip) | transloco: { count: chip.courts.length })"
+            (click)="open(chip)"
+          >
+            {{ time(chip.start) }}
+            @if (chip.courts.length > 1) {
+              <sup class="count" aria-hidden="true">{{ chip.courts.length }}</sup>
+            }
+          </button>
+        }
+        @if (hiddenCount() > 0) {
+          <button type="button" class="more" (click)="toggle()">{{ 'chip.more' | transloco: { count: hiddenCount() } }}</button>
+        } @else if (expanded()) {
+          <button type="button" class="more" (click)="toggle()">{{ 'chip.less' | transloco }}</button>
+        }
+      }
+    }
+  </div>
+  <a class="book" [href]="row().bookingUrl" target="_blank" rel="noopener">{{ 'row.book' | transloco }} ↗</a>
+</div>

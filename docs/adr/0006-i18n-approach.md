@@ -88,3 +88,13 @@ Loading and coverage:
 - Translation files live in the repository. A test checks key parity between languages.
 - Phase 2 (ADR-0008): push notification texts are rendered on the server. The subscription stores `lang`, and the backend keeps a small Python dictionary for the 3–5 notification strings. They are deliberately not shared with the frontend files.
 - Facility and court names pass through untouched.
+
+## Implementation note (2026-12-21)
+
+Transloco is used as decided. Its two plugins were dropped during implementation, because the UI needs only one plural string and a few date formats:
+- `transloco-messageformat` added ~18 kB gzipped and a CommonJS dependency;
+- plural forms are now picked with `Intl.PluralRules` (keys `chip.courts.one|few|many|other`);
+- dates use `Intl.DateTimeFormat` directly (`web/src/app/ui/format.ts`).
+
+Interpolation uses Transloco's default `{{param}}` syntax. If many plural or ICU strings appear later (e.g. phase 2 notification texts in the UI), re-adding `transloco-messageformat` is a drop-in change.
+

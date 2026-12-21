@@ -64,43 +64,43 @@ Each milestone ends in a working, testable state. Estimates are focused working 
 
 ## M4. Frontend scaffold (§5.1, §5.2)
 
-- [ ] `ng new web`: standalone, no SSR, zoneless, strict TypeScript.
-- [ ] Add Angular Material (M3 theme), Transloco + messageformat + locale (check compatibility with the Angular major), and Vitest.
-- [ ] `proxy.conf.json`: `/api` → `localhost:8000`.
-- [ ] `npm run api:types`: `openapi-typescript` → `api-types.ts`, plus a `api:check` script that fails when the types are outdated.
-- [ ] `availability.client.ts` + `AvailabilityStore` (load once, then `loading` / `error` / `data` signals).
-- [ ] Manual check: `npm start` with the backend running; the data is visible in Angular DevTools or the console.
+- [x] `ng new web`: standalone, no SSR, zoneless, strict TypeScript.
+- [x] Add Angular Material (M3 theme), Transloco, and Vitest. (Angular 22.3; messageformat and transloco-locale dropped: `Intl.PluralRules` / `Intl.DateTimeFormat` cover the few plurals and dates and save ~18 kB.)
+- [x] `proxy.conf.json`: `/api` → `localhost:8000`.
+- [x] `npm run api:types`: `openapi-typescript` → `api-types.ts`, plus a `api:check` script that fails when the types are outdated.
+- [x] `AvailabilityStore` with Angular's `httpResource` (load once, then `loading` / `error` / `data` signals); no separate client class needed.
+- [x] Manual check: `npm start` with the backend running; the data is visible in Angular DevTools or the console.
 
 ## M5. Frontend domain logic (§4, §5.3–5.5)
 
-- [ ] `domain/windows.ts`: runs, `since`, `from–to`, BR-3. A Vitest runner over `tests/golden/*.json`.
-- [ ] `domain/time-of-day.ts`: BR-5 boundaries. Unit tests on the boundaries (11:30, 12:00, 16:30, 17:00, 20:30, 21:00).
-- [ ] Weekend rule: hour filters skipped on Saturday and Sunday unless `weekend=filter`. Unit tests.
-- [ ] `domain/url-state.ts`: parse/serialise per §5.4 (defaults omitted, invalid values reset one by one, unknown parameters kept). Unit tests.
-- [ ] `FiltersStore`: signals seeded from the URL, an effect that writes `Location.replaceState`.
-- [ ] `domain/view-model.ts`:
+- [x] `domain/windows.ts`: runs, `since`, `from–to`, BR-3. A Vitest runner over `tests/golden/*.json`.
+- [x] `domain/time-of-day.ts`: BR-5 boundaries. Unit tests on the boundaries (11:30, 12:00, 16:30, 17:00, 20:30, 21:00).
+- [x] Weekend rule: hour filters skipped on Saturday and Sunday unless `weekend=filter`. Unit tests.
+- [x] `domain/url-state.ts`: parse/serialise per §5.4 (defaults omitted, invalid values reset one by one, unknown parameters kept). Unit tests.
+- [x] `FiltersStore`: signals seeded from the URL, an effect that writes `Location.replaceState`.
+- [x] `domain/view-model.ts`:
   - days → facility rows → chips with courts;
   - "brak wolnych", "brak danych" and "brak wolnych kortów".
   
   Unit tests.
-- [ ] `LanguageService`: resolution order (URL → `localStorage` → `navigator.languages` → `pl`), switching side effects. Unit tests.
-- [ ] `now` signal ticking every 60 s, wired into the view model.
+- [x] `LanguageService`: resolution order (URL → `localStorage` → `navigator.languages` → `pl`), switching side effects. Unit tests.
+- [x] `now` signal ticking every 60 s, wired into the view model.
 
 ## M6. Frontend UI (§5.6, PRD §11)
 
-- [ ] `styles/tokens.css`: the UX-8 palette for light and dark, weekend backgrounds, Material theme hookup.
-- [ ] `app-header`: title + PL/EN `mat-button-toggle` (UX-10).
-- [ ] `filter-panel`: length (30 min–4 h), 7/14 days, hour range `mat-select`s with validation, weekend checkbox.
-- [ ] `tod-legend`: coloured chips that toggle times of day (AC-5.2, UX-8).
-- [ ] `day-list` / `day-section`: sticky headers, the "dziś" label, weekend styling, the empty-day line (UX-1, UX-5).
-- [ ] `facility-row` + `slot-chip`: time-of-day colours and gaps, court count badge (UX-9), "Rezerwuj ↗" link, "dane z HH:MM" (AC-3.3).
-- [ ] "+N" collapse after 2 rows via a `ResizeObserver` (UX-4).
-- [ ] `chip-details-sheet`: `17:00–18:00 · wolne: b4, b5` + booking button (UX-3); `mat-tooltip` on desktop.
-- [ ] Loading, API-unreachable and no-results states with the hint (PRD §10).
-- [ ] `pl.json` / `en.json` for all strings (incl. the Material aria labels in use), plurals, day headers. A key-parity Vitest test.
-- [ ] Two-column layout from 1024 px (UX-7). Check at 360 px width (NFR-01).
-- [ ] Playwright smoke test (mocked `/api`): load → chips visible → change length → chips change → switch to EN → labels change.
-- [ ] Manual pass against PRD acceptance criteria US-1, 2, 3, 4, 5, 8, 10.
+- [x] `styles/tokens.css`: the UX-8 palette for light and dark, weekend backgrounds, Material theme hookup.
+- [x] `app-header`: title + PL/EN `mat-button-toggle` (UX-10).
+- [x] `filter-panel`: length (30 min–4 h), 7/14 days, hour range `mat-select`s with validation, weekend checkbox.
+- [x] `tod-legend`: coloured chips that toggle times of day (AC-5.2, UX-8).
+- [x] `day-list` / `day-section`: sticky headers, the "dziś" label, weekend styling, the empty-day line (UX-1, UX-5).
+- [x] `facility-row` + `slot-chip`: time-of-day colours and gaps, court count badge (UX-9), "Rezerwuj ↗" link, "dane z HH:MM" (AC-3.3).
+- [x] "+N" collapse after 2 rows via a `ResizeObserver` (UX-4).
+- [x] `chip-details-sheet`: `17:00–18:00 · wolne: b4, b5` + booking button (UX-3); `mat-tooltip` on desktop.
+- [x] Loading, API-unreachable and no-results states with the hint (PRD §10).
+- [x] `pl.json` / `en.json` for all strings (incl. the Material aria labels in use), plurals, day headers. A key-parity Vitest test.
+- [x] Two-column layout from 1024 px (UX-7). Check at 360 px width (NFR-01).
+- [x] Playwright smoke test (mocked `/api`): load → chips visible → change length → chips change → switch to EN → labels change.
+- [x] Manual pass against PRD acceptance criteria US-1, 2, 3, 4, 5, 8, 10.
 
 ## M7. Containers + CI/CD (§8.1–8.4)
 

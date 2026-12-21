@@ -1,0 +1,88 @@
+.filters {
+  display: grid;
+  gap: 14px;
+  padding: 12px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.segmented {
+  --mat-button-toggle-height: 36px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto; // 8 lengths scroll sideways on narrow phones instead of wrapping
+  scrollbar-width: none;
+}
+
+.segmented ::ng-deep .mat-button-toggle-label-content {
+  padding: 0 10px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.legend-chip[aria-pressed='true'] {
+  background: var(--tod-bg);
+  color: var(--tod-fg);
+  border-color: var(--tod-fg);
+  font-weight: 600;
+}
+
+.legend-chip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.legend .check {
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  transition: width 0.1s;
+}
+
+.legend-chip[aria-pressed='true'] .check {
+  width: 1.1em;
+}
+
+.hour-range {
+  display: flex;
+  gap: 8px;
+}
+
+.hour-range mat-form-field {
+  width: 130px;
+}
+
+.warning {
+  margin: 0;
+  color: var(--warn);
+  font-size: 0.875rem;
+}

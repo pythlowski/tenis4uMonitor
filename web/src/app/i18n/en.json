@@ -1,0 +1,60 @@
+{
+  "title": "Free courts",
+  "header": {
+    "tagline": "Where and when to play badminton",
+    "language": "Page language"
+  },
+  "filters": {
+    "duration": "How long do you play?",
+    "days": "Days to show",
+    "daysOption": "{{count}} days",
+    "timesOfDay": "Time of day",
+    "weekendAll": "Show the whole day at weekends",
+    "hours": "Exact hours",
+    "from": "From",
+    "to": "To",
+    "any": "any",
+    "rangeTooShort": "The hour range is shorter than {{duration}}."
+  },
+  "tod": {
+    "morning": "Morning",
+    "midday": "Midday",
+    "afterwork": "After work",
+    "evening": "Evening"
+  },
+  "status": {
+    "fetchedAt": "data from {{time}}",
+    "noData": "no data"
+  },
+  "day": {
+    "today": "today",
+    "noCourts": "no free courts"
+  },
+  "row": {
+    "none": "none free",
+    "noData": "no data",
+    "book": "Book"
+  },
+  "chip": {
+    "more": "+{{count}}",
+    "less": "less",
+    "courts": {
+      "one": "{{count}} free court",
+      "other": "{{count}} free courts"
+    }
+  },
+  "details": {
+    "free": "free: {{courts}}",
+    "book": "Book at {{facility}}",
+    "close": "Close"
+  },
+  "states": {
+    "loading": "Loading free courts…",
+    "loadError": "Could not load the data, reload the page in a moment.",
+    "noResults": "No free courts for {{duration}} in the selected hours.",
+    "hint": "Try a shorter game or a wider hour range."
+  },
+  "footer": {
+    "refresh": "Facility data is fetched every 5 minutes. Reload the page (F5) to see the latest."
+  }
+}

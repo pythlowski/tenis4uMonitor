@@ -1,0 +1,77 @@
+<section class="filters">
+  <div class="field">
+    <span class="label" id="duration-label">{{ 'filters.duration' | transloco }}</span>
+    <mat-button-toggle-group
+      class="segmented"
+      hideSingleSelectionIndicator
+      aria-labelledby="duration-label"
+      [value]="filters().duration"
+      (change)="store.update({ duration: $event.value })"
+    >
+      @for (minutes of durations; track minutes) {
+        <mat-button-toggle [value]="minutes">{{ label(minutes) }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+  </div>
+
+  <div class="field">
+    <span class="label" id="days-label">{{ 'filters.days' | transloco }}</span>
+    <mat-button-toggle-group
+      class="segmented"
+      hideSingleSelectionIndicator
+      aria-labelledby="days-label"
+      [value]="filters().days"
+      (change)="setDays($event.value)"
+    >
+      @for (days of dayRanges; track days) {
+        <mat-button-toggle [value]="days">{{ 'filters.daysOption' | transloco: { count: days } }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+  </div>
+
+  <div class="field">
+    <span class="label" id="tod-label">{{ 'filters.timesOfDay' | transloco }}</span>
+    <div class="legend" role="group" aria-labelledby="tod-label">
+      @for (tod of timesOfDay; track tod) {
+        <button
+          type="button"
+          [class]="'legend-chip tod-' + tod"
+          [attr.aria-pressed]="filters().timesOfDay.includes(tod)"
+          (click)="store.toggleTimeOfDay(tod)"
+        >
+          <span class="check" aria-hidden="true">✓</span>{{ 'tod.' + tod | transloco }}
+        </button>
+      }
+    </div>
+    <mat-checkbox [checked]="!filters().weekendFilter" (change)="store.update({ weekendFilter: !$event.checked })">
+      {{ 'filters.weekendAll' | transloco }}
+    </mat-checkbox>
+  </div>
+
+  <div class="field hours">
+    <span class="label">{{ 'filters.hours' | transloco }}</span>
+    <div class="hour-range">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'filters.from' | transloco }}</mat-label>
+        <mat-select [value]="filters().from" (selectionChange)="store.update({ from: $event.value })">
+          <mat-option [value]="null">{{ 'filters.any' | transloco }}</mat-option>
+          @for (m of fromOptions; track m) {
+            <mat-option [value]="m" [disabled]="filters().to !== null && m >= filters().to!">{{ hhmm(m) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'filters.to' | transloco }}</mat-label>
+        <mat-select [value]="filters().to" (selectionChange)="store.update({ to: $event.value })">
+          <mat-option [value]="null">{{ 'filters.any' | transloco }}</mat-option>
+          @for (m of toOptions; track m) {
+            <mat-option [value]="m" [disabled]="filters().from !== null && m <= filters().from!">{{ hhmm(m) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    @if (store.rangeTooShort()) {
+      <p class="warning" role="alert">{{ 'filters.rangeTooShort' | transloco: { duration: durationText() } }}</p>
+    }
+  </div>
+</section>

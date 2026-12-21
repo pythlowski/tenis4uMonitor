@@ -1,0 +1,56 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light dark;
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: (
+        plain-family: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        brand-family: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+      ),
+      density: -1,
+    )
+  );
+
+  /* Page tokens, light/dark via light-dark() (follows prefers-color-scheme through color-scheme) */
+  --bg: light-dark(#ffffff, #121316);
+  --fg: light-dark(#1b1c1f, #e4e2e6);
+  --muted: light-dark(#5d5e66, #a9a9b2);
+  --line: light-dark(#e3e3e8, #2c2d33);
+  --link: light-dark(#005fb0, #9ecaff);
+  --warn: light-dark(#b3261e, #f2b8b5);
+  --focus: light-dark(#005fb0, #9ecaff);
+  --weekend-bg: light-dark(#f3f1f8, #1b1a22);
+  --weekend-header-bg: light-dark(#e8e4f3, #26232f);
+}
+
+/* Time-of-day colours (PRD UX-8): sky colours, green and red avoided */
+.tod-morning {
+  --tod-bg: light-dark(#fef3c7, #3a2a07);
+  --tod-fg: light-dark(#92400e, #fde68a);
+}
+.tod-midday {
+  --tod-bg: light-dark(#ccfbf1, #06302d);
+  --tod-fg: light-dark(#115e59, #99f6e4);
+}
+.tod-afterwork {
+  --tod-bg: light-dark(#fdd5c0, #4a1a0a);
+  --tod-fg: light-dark(#9a3412, #fdba74);
+}
+.tod-evening {
+  --tod-bg: light-dark(#ede9fe, #2a1458);
+  --tod-fg: light-dark(#5b21b6, #c4b5fd);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: var(--link);
+}

@@ -1,0 +1,102 @@
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'name book'
+    'chips chips';
+  gap: 4px 8px;
+  padding: 8px 0;
+}
+
+.name {
+  grid-area: name;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.book {
+  grid-area: book;
+  color: var(--link);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.book:hover {
+  text-decoration: underline;
+}
+
+.chips {
+  grid-area: chips;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chip,
+.more {
+  position: relative;
+  min-width: 58px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.chip {
+  background: var(--tod-bg);
+  color: var(--tod-fg);
+  font-weight: 600;
+}
+
+.chip.tod-afterwork {
+  border-color: var(--tod-fg); // the most-wanted time of day stands out (UX-8)
+}
+
+.chip.group-start {
+  margin-left: 8px;
+}
+
+.chip:focus-visible,
+.more:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.count {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-size: 0.625rem;
+  line-height: 1;
+}
+
+.more {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 32px;
+}
+
+@media (min-width: 600px) {
+  .row {
+    grid-template-columns: 9rem 1fr auto;
+    grid-template-areas: 'name chips book';
+    align-items: start;
+  }
+
+  .name,
+  .book {
+    line-height: 32px;
+  }
+}

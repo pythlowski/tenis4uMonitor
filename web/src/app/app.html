@@ -1,0 +1,26 @@
+<div class="page">
+  <app-header />
+  <app-filter-panel />
+
+  @if (availability.loading()) {
+    <div class="state" role="status">
+      <mat-progress-bar mode="indeterminate" />
+      <p>{{ 'states.loading' | transloco }}</p>
+    </div>
+  } @else if (availability.failed()) {
+    <p class="state error" role="alert">{{ 'states.loadError' | transloco }}</p>
+  } @else {
+    <app-facility-status [facilities]="availability.statuses()" />
+    @if (!availability.anyMatch()) {
+      <div class="state" role="status">
+        <p>{{ 'states.noResults' | transloco: { duration: durationText() } }}</p>
+        <p class="hint">{{ 'states.hint' | transloco }}</p>
+      </div>
+    }
+    <main>
+      <app-day-list [days]="availability.days()" />
+    </main>
+  }
+
+  <footer>{{ 'footer.refresh' | transloco }}</footer>
+</div>
